@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SENTRO</title>
+<script>document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto&family=Lora&family=Merriweather&family=Playfair+Display&family=Open+Sans&family=Montserrat&family=Source+Serif+4&display=swap">
+<link rel = "stylesheet" href= "style.css">
+<script src ="script.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="title">
+  <div class="brand"><i>S</i><span>SENTRO</span></div>
+  <input id="title" class="hide" aria-label="Document title" value="Untitled document">
+  <span class="sp"></span>
+  <button class="tbtn hide" id="exportBtn">Export</button>
+  <button class="tbtn w hide" id="shareBtn">Share</button>
+  <button class="tg" id="theme" aria-label="Switch to dark mode" title="Dark mode"><svg class="moon" viewBox="0 0 24 24" fill="currentColor"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div>
+
+<div id="home">
+  <aside class="rail"><h2>File</h2>
+    <button id="railNew" class="pri">New blank document</button>
+    <button id="imp">Import PDF…</button>
+    <input type="file" id="pf" accept="application/pdf,.pdf" hidden>
+    <p class="note">Import accepts document PDFs (from Word, Google Docs and similar). Slide-deck PDFs, such as PowerPoint or Google Slides, are rejected.</p>
+  </aside>
+  <main class="hm"><h1>Recent documents</h1>
+    <div style="color:var(--mute)">Saved in this browser. Open one to keep writing.</div>
+    <div id="impMsg" style="color:var(--mute);min-height:1.3em;margin-top:6px"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<div id="editor" class="hide">
+  <div class="chrome"><div class="tabs" role="tablist">
+    <button class="tab file" id="logo">File</button>
+    <button class="tab on" data-tab="home">Home</button>
+    <button class="tab" data-tab="insert">Insert</button>
+    <button class="tab" data-tab="view">View</button>
+  </div>
+  <div class="qbar"><button data-c="undo" aria-label="Undo">↶</button><button data-c="redo" aria-label="Redo">↷</button><button data-c="bold" aria-label="Bold"><b>B</b></button><button data-c="italic" aria-label="Italic"><i>I</i></button><button data-c="underline" aria-label="Underline"><u>U</u></button><button data-c="insertUnorderedList" aria-label="Bullets">• List</button><span class="sp"></span><button id="rbToggle" aria-expanded="false" aria-controls="tb">Tools ▾</button></div>
+  <div class="ribbon" id="tb">
+    <div class="panel on" data-p="home">
+      <div class="grp"><div class="gb"><button data-c="undo" class="big"><b>↶</b>Undo</button><button data-c="redo" class="big"><b>↷</b>Redo</button></div><div class="gl">Undo</div></div>
+      <div class="grp"><div class="gb">
+        <select id="ff" aria-label="Font"></select><select id="sz" aria-label="Font size (pt)"></select><div class="br"></div>
+        <button data-c="bold" aria-label="Bold"><b>B</b></button><button data-c="italic" aria-label="Italic"><i>I</i></button><button data-c="underline" aria-label="Underline"><u>U</u></button><button data-c="strikeThrough" aria-label="Strikethrough"><s>S</s></button>
+        <input type="color" id="fc" value="#000000" title="Font color" aria-label="Font color"><input type="color" id="hc" value="#fff2a8" title="Highlight color" aria-label="Highlight color"><button data-c="removeFormat" title="Clear formatting">Clear</button>
+      </div><div class="gl">Font</div></div>
+      <div class="grp"><div class="gb">
+        <button data-c="insertUnorderedList" aria-label="Bullets">• List</button><button data-c="insertOrderedList" aria-label="Numbering">1. List</button><button data-c="outdent" aria-label="Decrease indent">⇤</button><button data-c="indent" aria-label="Increase indent">⇥</button><div class="br"></div>
+        <button data-c="justifyLeft" aria-label="Align left">⯇</button><button data-c="justifyCenter" aria-label="Center">≡</button><button data-c="justifyRight" aria-label="Align right">⯈</button><button data-c="justifyFull" aria-label="Justify">☰</button>
+      </div><div class="gl">Paragraph</div></div>
+      <div class="grp"><div class="gb">
+        <button class="sty on" data-blk="p">Normal</button><button class="sty" data-blk="h1" style="font-size:16px!important;color:var(--h)">Title</button><button class="sty" data-blk="h2" style="color:var(--h)!important">Heading 1</button><button class="sty" data-blk="h3" style="color:var(--h)!important">Heading 2</button><button class="sty" data-blk="blockquote" style="font-style:italic">Quote</button>
+      </div><div class="gl">Styles</div></div>
+    </div>
+    <div class="panel" data-p="insert">
+      <div class="grp"><div class="gb"><button class="big" id="insTable"><b>▦</b>Table</button><button class="big" id="insHr"><b>―</b>Line</button><button class="big" id="insDate"><b>▤</b>Date</button></div><div class="gl">Insert</div></div>
+      <div class="grp"><div class="gb"><button class="big" id="lnk"><b>🔗</b>Link</button></div><div class="gl">Links</div></div>
+    </div>
+    <div class="panel" data-p="view">
+      <div class="grp"><div class="gb"><button class="big" data-z="75"><b>75%</b>Zoom out</button><button class="big" data-z="100"><b>100%</b>Default</button><button class="big" data-z="150"><b>150%</b>Zoom in</button></div><div class="gl">Zoom</div></div>
+    </div>
+  </div>
+  </div>
+  <div class="stage"><div id="ed" contenteditable="true" spellcheck="true"></div></div>
+  <div class="status"><span id="status">Page 1 of 1 · 0 words</span><span class="sp"></span>
+    <button id="zOut" aria-label="Zoom out">−</button><input type="range" id="zoom" min="50" max="200" step="5" value="100" aria-label="Zoom"><button id="zIn" aria-label="Zoom in">+</button><span id="zPct" style="width:36px">100%</span></div>
+</div>
+
+<dialog id="dShare"><h2>Share</h2>
+  <p style="margin-top:0;color:var(--mute)">Documents live in your browser, so sharing sends a copy rather than a live link.</p>
+  <div class="opts">
+    <button class="btn" id="shCopy">Copy text to clipboard</button>
+    <button class="btn" id="shMail">Send by email</button>
+    <button class="btn" id="shFile">Save a shareable web page (.html)</button>
+  </div>
+  <p id="shMsg" style="color:var(--mute);min-height:1.4em;margin:10px 0 0"></p>
+  <div style="text-align:right"><button class="btn" data-close>Close</button></div>
+</dialog>
+<dialog id="dExport"><h2>Export</h2>
+  <div class="opts">
+    <button class="btn" data-x="pdf">PDF (.pdf)</button>
+    <button class="btn" data-x="html">Web page (.html)</button>
+    <button class="btn" data-x="md">Markdown (.md)</button>
+    <button class="btn" data-x="txt">Plain text (.txt)</button>
+  </div>
+  <p id="exMsg" style="color:var(--mute);min-height:1.4em;margin:10px 0 0"></p>
+  <div style="text-align:right"><button class="btn" data-close>Close</button></div>
+</dialog>
+
+<script>
+
+</script>
+</body>
+</html>
