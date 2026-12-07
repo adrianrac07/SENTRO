@@ -380,23 +380,36 @@ function build(x) {
     "</body></html>"
   );
 }
-async function save(x, msgEl) {
-  const fn =
-    (cur.title.replace(/[^\w\- ]+/g, "").trim() || "document") + "." + x;
-  const dl = await claude.use("downloads");
-  if (!dl) {
-    msgEl.textContent =
-      "Saving files isn’t available in this view. Open the page in claude.ai to export.";
-    return;
-  }
+function downloadFile(data, filename, type) {
+  const blob = data instanceof Blob ? data : new Blob([data], { type });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Keep the object URL alive long enough for the browser to start the download.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+function save(x, msgEl) {
+  const title = cur.title.replace(/[^\w\- ]+/g, "").trim() || "document";
+  const fn = title + "." + x;
+  const types = {
+    pdf: "application/pdf",
+    html: "text/html;charset=utf-8",
+    md: "text/markdown;charset=utf-8",
+    txt: "text/plain;charset=utf-8",
+  };
   try {
-    await dl.save({ filename: fn, data: x === "pdf" ? buildPdf() : build(x) });
-    msgEl.textContent = "Saved " + fn + ".";
-  } catch (e) {
+    flush();
+    const data = x === "pdf" ? buildPdf() : build(x);
+    downloadFile(data, fn, types[x] || "application/octet-stream");
     msgEl.textContent =
-      e && e.code === "declined"
-        ? "Export cancelled."
-        : "Couldn’t save the file. Try again.";
+      "Download started for " + fn + ". Check your browser’s downloads.";
+  } catch (e) {
+    msgEl.textContent = "Couldn’t create the file. Try again.";
   }
 }
 document
